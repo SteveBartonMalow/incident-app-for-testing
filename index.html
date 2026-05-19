@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incident Report Tracker | Barton Malow</title>
+  <style>
+    :root {
+      --bm-blue:#00263A; --bm-orange:#E35205; --bm-white:#FFFFFF; --bm-text:#1A1A1A;
+      --bm-steel:#4F758B; --bm-rebar:#A5BAC9; --bm-slate:#7A97AB; --bm-craftsman:#264061;
+      --bm-rebar-20:rgba(165,186,201,0.20);
+      --bm-bg:#F4F6F8; --bm-surface:#FFFFFF; --bm-border:#A5BAC9;
+      --t-yellow:#FFB71B; --t-blue:#009ADE; --t-green:#6BA43A; --t-red:#C40D3C;
+      --radius:3px; --shadow:0 1px 3px rgba(0,0,0,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'URW DIN', Arial, sans-serif;
+      background: var(--bm-bg);
+      color: var(--bm-text);
+      min-height: 100vh;
+    }
+    /* HEADER */
+    header {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      border-bottom: 3px solid var(--bm-orange);
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      background: var(--bm-orange);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 18px;
+      color: var(--bm-white);
+      letter-spacing: -1px;
+    }
+    .header-title {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--bm-white);
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--bm-rebar);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    /* KPI BAR */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .kpi-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      border-top: 3px solid var(--bm-orange);
+    }
+    .kpi-label {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bm-steel);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 32px;
+      color: var(--bm-blue);
+      line-height: 1;
+    }
+    /* SECTION HEADERS */
+    .section-header {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bm-blue);
+      border-top: 2px solid var(--bm-orange);
+      padding-top: 10px;
+      margin-bottom: 18px;
+    }
+    /* FORM CARD */
+    .form-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bm-steel);
+    }
+    input, select, textarea {
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      background: var(--bm-white);
+      color: var(--bm-text);
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--bm-blue);
+      box-shadow: 0 0 0 2px rgba(0,38,58,0.15);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .form-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: var(--bm-craftsman);
+      outline: none;
+    }
+    .btn-secondary {
+      background: var(--bm-white);
+      color: var(--bm-blue);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover, .btn-secondary:focus {
+      background: var(--bm-rebar-20);
+      outline: none;
+    }
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    /* TABLE */
+    .table-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead tr {
+      background: var(--bm-blue);
+    }
+    thead th {
+      color: var(--bm-white);
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 12px 14px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--bm-rebar-20);
+    }
+    tbody tr:hover {
+      background: rgba(0,38,58,0.06);
+    }
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--bm-border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--bm-steel);
+    }
+    .empty-state .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .empty-state p {
+      font-size: 14px;
+    }
+    /* SEVERITY BADGES */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-low    { background: rgba(107,164,58,0.15);  color: var(--t-green); }
+    .badge-medium { background: rgba(255,183,27,0.15);  color: #8a6000; }
+    .badge-high   { background: rgba(227,82,5,0.15);    color: var(--bm-orange); }
+    .badge-critical { background: rgba(196,13,60,0.15); color: var(--t-red); }
+    /* STATUS BADGES */
+    .status-open       { background: rgba(0,154,222,0.12); color: #005f8e; }
+    .status-investigating { background: rgba(255,183,27,0.15); color: #8a6000; }
+    .status-resolved   { background: rgba(107,164,58,0.15); color: var(--t-green); }
+    .status-closed     { background: rgba(165,186,201,0.35); color: var(--bm-steel); }
+    /* ACTION BUTTONS */
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      transition: background 0.12s;
+    }
+    .btn-icon:hover { background: var(--bm-rebar-20); }
+    .btn-icon.delete:hover { background: rgba(196,13,60,0.12); }
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,38,58,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bm-surface);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      padding: 32px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-title {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 18px;
+      color: var(--bm-blue);
+      margin-bottom: 20px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--bm-steel);
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--bm-blue); }
+    /* DETAIL VIEW */
+    .detail-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .detail-label {
+      font-weight: 700;
+      color: var(--bm-steel);
+      min-width: 130px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding-top: 2px;
+    }
+    .detail-value { color: var(--bm-text); }
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 11px;
+      color: var(--bm-steel);
+      border-top: 1px solid var(--bm-border);
+      margin-top: 48px;
+    }
+    @media (max-width: 600px) {
+      header { padding: 0 16px; }
+      main { padding: 20px 12px; }
+      .form-card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">BM</div>
+    <div>
+      <div class="header-title">Barton Malow</div>
+      <div class="header-sub">Incident Report Tracker</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- KPI BAR -->
+  <div class="kpi-bar">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Incidents</div>
+      <div class="kpi-value" id="kpi-total">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Open</div>
+      <div class="kpi-value" id="kpi-open">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Investigating</div>
+      <div class="kpi-value" id="kpi-investigating">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Resolved</div>
+      <div class="kpi-value" id="kpi-resolved">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Critical</div>
+      <div class="kpi-value" id="kpi-critical">0</div>
+    </div>
+  </div>
+
+  <!-- NEW INCIDENT FORM -->
+  <div class="section-header">Log New Incident</div>
+  <div class="form-card">
+    <form id="incident-form" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="f-date">Date &amp; Time</label>
+          <input type="datetime-local" id="f-date" required />
+        </div>
+        <div class="form-group">
+          <label for="f-type">Incident Type</label>
+          <select id="f-type" required>
+            <option value="">— Select —</option>
+            <option>Near Miss</option>
+            <option>First Aid</option>
+            <option>Recordable Injury</option>
+            <option>Property Damage</option>
+            <option>Environmental</option>
+            <option>Security</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-severity">Severity</label>
+          <select id="f-severity" required>
+            <option value="">— Select —</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-location">Location / Site</label>
+          <input type="text" id="f-location" placeholder="e.g. Building A, Level 3" required />
+        </div>
+        <div class="form-group">
+          <label for="f-reporter">Reported By</label>
+          <input type="text" id="f-reporter" placeholder="Full name" required />
+        </div>
+        <div class="form-group">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="open">Open</option>
+            <option value="investigating">Investigating</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label for="f-description">Description</label>
+          <textarea id="f-description" placeholder="Describe what happened, conditions, and any immediate actions taken..." required></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label for="f-corrective">Corrective Actions</label>
+          <textarea id="f-corrective" placeholder="List corrective or preventive actions..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Submit Incident</button>
+        <button type="button" class="btn-secondary" id="clear-form-btn">Clear</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- INCIDENT LOG TABLE -->
+  <div class="section-header">Incident Log</div>
+  <div class="filter-bar">
+    <input type="text" id="search-input" placeholder="&#128269; Search by location, reporter, description..." />
+    <select id="filter-type">
+      <option value="">All Types</option>
+      <option>Near Miss</option>
+      <option>First Aid</option>
+      <option>Recordable Injury</option>
+      <option>Property Damage</option>
+      <option>Environmental</option>
+      <option>Security</option>
+      <option>Other</option>
+    </select>
+    <select id="filter-severity">
+      <option value="">All Severities</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="critical">Critical</option>
+    </select>
+    <select id="filter-status">
+      <option value="">All Statuses</option>
+      <option value="open">Open</option>
+      <option value="investigating">Investigating</option>
+      <option value="resolved">Resolved</option>
+      <option value="closed">Closed</option>
+    </select>
+  </div>
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date &amp; Time</th>
+            <th>Type</th>
+            <th>Severity</th>
+            <th>Location</th>
+            <th>Reported By</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="incident-tbody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  &copy; 2025 Barton Malow Company. All rights reserved.
+</footer>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close-btn" aria-label="Close">&times;</button>
+    <div class="modal-title" id="modal-title">Incident Details</div>
+    <div id="modal-body"></div>
+    <div style="margin-top:24px; display:flex; gap:12px;">
+      <button class="btn-primary" id="modal-edit-btn">Edit Status</button>
+      <button class="btn-secondary" id="modal-cancel-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT STATUS MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <button class="modal-close" id="edit-modal-close" aria-label="Close">&times;</button>
+    <div class="modal-title" id="edit-modal-title">Update Incident Status</div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label for="edit-status">Status</label>
+      <select id="edit-status">
+        <option value="open">Open</option>
+        <option value="investigating">Investigating</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label for="edit-corrective">Corrective Actions</label>
+      <textarea id="edit-corrective"></textarea>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <button class="btn-primary" id="save-edit-btn">Save Changes</button>
+      <button class="btn-secondary" id="cancel-edit-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'bm_incidents_v1';
+  let incidents = [];
+  let editingId = null;
+
+  function load() {
+    try {
+      incidents = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch(e) { incidents = []; }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+  }
+
+  function genId() {
+    return 'INC-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+  }
+
+  function formatDT(dt) {
+    if (!dt) return '—';
+    const d = new Date(dt);
+    return d.toLocaleDateString('en-US', {month:'short', day:'2-digit', year:'numeric'}) +
+      ' ' + d.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function severityBadge(s) {
+    const map = {low:'badge-low', medium:'badge-medium', high:'badge-high', critical:'badge-critical'};
+    return `<span class="badge ${map[s] || ''}">${s}</span>`;
+  }
+
+  function statusBadge(s) {
+    const map = {open:'status-open', investigating:'status-investigating', resolved:'status-resolved', closed:'status-closed'};
+    return `<span class="badge ${map[s] || ''}">${s}</span>`;
+  }
+
+  function updateKPIs() {
+    document.getElementById('kpi-total').textContent = incidents.length;
+    document.getElementById('kpi-open').textContent = incidents.filter(i=>i.status==='open').length;
+    document.getElementById('kpi-investigating').textContent = incidents.filter(i=>i.status==='investigating').length;
+    document.getElementById('kpi-resolved').textContent = incidents.filter(i=>i.status==='resolved').length;
+    document.getElementById('kpi-critical').textContent = incidents.filter(i=>i.severity==='critical').length;
+  }
+
+  function getFiltered() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const fType = document.getElementById('filter-type').value;
+    const fSev = document.getElementById('filter-severity').value;
+    const fStat = document.getElementById('filter-status').value;
+    return incidents.filter(i => {
+      const matchSearch = !search ||
+        (i.location||'').toLowerCase().includes(search) ||
+        (i.reporter||'').toLowerCase().includes(search) ||
+        (i.description||'').toLowerCase().includes(search) ||
+        (i.type||'').toLowerCase().includes(search);
+      const matchType = !fType || i.type === fType;
+      const matchSev = !fSev || i.severity === fSev;
+      const matchStat = !fStat || i.status === fStat;
+      return matchSearch && matchType && matchSev && matchStat;
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('incident-tbody');
+    const filtered = getFiltered();
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8">
+        <div class="empty-state">
+          <div class="empty-icon">&#128203;</div>
+          <p>No incidents found. Log your first incident above.</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+    tbody.innerHTML = filtered.slice().reverse().map((inc, idx) => `
+      <tr>
+        <td style="color:var(--bm-steel);font-size:11px;">${filtered.length - idx}</td>
+        <td style="white-space:nowrap;">${formatDT(inc.date)}</td>
+        <td>${inc.type}</td>
+        <td>${severityBadge(inc.severity)}</td>
+        <td>${inc.location}</td>
+        <td>${inc.reporter}</td>
+        <td>${statusBadge(inc.status)}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn-icon" onclick="viewIncident('${inc.id}')" title="View Details">&#128065;</button>
+          <button class="btn-icon delete" onclick="deleteIncident('${inc.id}')" title="Delete">&#128465;</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function render() {
+    updateKPIs();
+    renderTable();
+  }
+
+  // FORM SUBMIT
+  document.getElementById('incident-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const date = document.getElementById('f-date').value;
+    const type = document.getElementById('f-type').value;
+    const severity = document.getElementById('f-severity').value;
+    const location = document.getElementById('f-location').value.trim();
+    const reporter = document.getElementById('f-reporter').value.trim();
+    const status = document.getElementById('f-status').value;
+    const description = document.getElementById('f-description').value.trim();
+    const corrective = document.getElementById('f-corrective').value.trim();
+
+    if (!date || !type || !severity || !location || !reporter || !description) {
+      showToast('Please fill in all required fields.');
+      return;
+    }
+
+    const inc = { id: genId(), date, type, severity, location, reporter, status, description, corrective, createdAt: new Date().toISOString() };
+    incidents.push(inc);
+    save();
+    render();
+    this.reset();
+    // Set default datetime to now
+    setDefaultDate();
+    showToast('Incident logged successfully.');
+  });
+
+  document.getElementById('clear-form-btn').addEventListener('click', function() {
+    document.getElementById('incident-form').reset();
+    setDefaultDate();
+  });
+
+  function setDefaultDate() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    document.getElementById('f-date').value = local;
+  }
+
+  // FILTERS
+  ['search-input','filter-type','filter-severity','filter-status'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderTable);
+    document.getElementById(id).addEventListener('change', renderTable);
+  });
+
+  // VIEW INCIDENT
+  function viewIncident(id) {
+    const inc = incidents.find(i => i.id === id);
+    if (!inc) return;
+    editingId = id;
+    const body = document.getElementById('modal-body');
+    body.innerHTML = [
+      ['Date & Time', formatDT(inc.date)],
+      ['Type', inc.type],
+      ['Severity', severityBadge(inc.severity)],
+      ['Location', inc.location],
+      ['Reported By', inc.reporter],
+      ['Status', statusBadge(inc.status)],
+      ['Description', inc.description || '—'],
+      ['Corrective Actions', inc.corrective || '—'],
+      ['Logged At', formatDT(inc.createdAt)]
+    ].map(([label, value]) =>
+      `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${value}</span></div>`
+    ).join('');
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  document.getElementById('modal-close-btn').addEventListener('click', () => closeModal('detail-modal'));
+  document.getElementById('modal-cancel-btn').addEventListener('click', () => closeModal('detail-modal'));
+
+  document.getElementById('modal-edit-btn').addEventListener('click', () => {
+    const inc = incidents.find(i => i.id === editingId);
+    if (!inc) return;
+    document.getElementById('edit-status').value = inc.status;
+    document.getElementById('edit-corrective').value = inc.corrective || '';
+    closeModal('detail-modal');
+    document.getElementById('edit-modal').classList.add('open');
+  });
+
+  document.getElementById('edit-modal-close').addEventListener('click', () => closeModal('edit-modal'));
+  document.getElementById('cancel-edit-btn').addEventListener('click', () => closeModal('edit-modal'));
+
+  document.getElementById('save-edit-btn').addEventListener('click', () => {
+    const inc = incidents.find(i => i.id === editingId);
+    if (!inc) return;
+    inc.status = document.getElementById('edit-status').value;
+    inc.corrective = document.getElementById('edit-corrective').value.trim();
+    save();
+    render();
+    closeModal('edit-modal');
+    showToast('Incident updated.');
+  });
+
+  // DELETE
+  function deleteIncident(id) {
+    if (!confirm('Delete this incident report? This cannot be undone.')) return;
+    incidents = incidents.filter(i => i.id !== id);
+    save();
+    render();
+    showToast('Incident deleted.');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  // TOAST
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // INIT
+  load();
+  setDefaultDate();
+  render();
+</script>
+</body>
+</html>
